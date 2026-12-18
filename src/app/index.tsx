@@ -1,98 +1,174 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+// src/app/index.tsx
+import { useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  Dimensions,
+} from 'react-native';
+import { useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Colors } from '../constants/colors';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const { width } = Dimensions.get('window');
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
+// Try to load real logo; fallback if missing
+let logoSource: any = null;
+try {
+  logoSource = require('../../assets/images/toshconsult-logo.png');
+} catch (e) {
+  logoSource = null;
 }
 
-export default function HomeScreen() {
+export default function SplashScreen() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      router.replace('/login' as any);
+    }, 2500);
+    return () => clearTimeout(timer);
+  }, [router]);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+    <View style={styles.root}>
+      {/* Top-right purple glow */}
+      <LinearGradient
+        colors={['transparent', 'rgba(80, 25, 130, 0.55)']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0.7 }}
+        style={[styles.glow, styles.glowTopRight]}
+      />
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+      {/* Bottom-left warm gold glow */}
+      <LinearGradient
+        colors={['rgba(120, 85, 10, 0.55)', 'transparent']}
+        start={{ x: 0, y: 1 }}
+        end={{ x: 0.8, y: 0.1 }}
+        style={[styles.glow, styles.glowBottomLeft]}
+      />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+      {/* Center content */}
+      <View style={styles.center}>
+        {logoSource ? (
+          <Image
+            source={logoSource}
+            style={styles.logo}
+            resizeMode="contain"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        ) : (
+          <View style={styles.logoFallback}>
+            <View style={styles.diamond}>
+              <Text style={styles.diamondText}>◇</Text>
+            </View>
+            <Text style={styles.logoTosh}>Toshconsult</Text>
+            <Text style={styles.logoTech}>Technologies Inc.</Text>
+          </View>
+        )}
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <Text style={styles.tagline}>MANAGE YOUR SALES</Text>
+      </View>
+
+      {/* Bottom loader area */}
+      <View style={styles.bottom}>
+        <View style={styles.goldLine} />
+        <Text style={styles.loadingText}>Loading your workspace...</Text>
+        <Text style={styles.copy}>© Toshconsult Technologies Inc</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  root: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+    backgroundColor: '#0B0810',
+    overflow: 'hidden',
   },
-  safeArea: {
+
+  // Background glows
+  glow: {
+    position: 'absolute',
+    width: width * 1.3,
+    height: width * 1.3,
+    borderRadius: width,
+  },
+  glowTopRight: {
+    top: -width * 0.75,
+    right: -width * 0.55,
+  },
+  glowBottomLeft: {
+    bottom: -width * 0.75,
+    left: -width * 0.55,
+  },
+
+  // Center logo block
+  center: {
     flex: 1,
-    paddingHorizontal: Spacing.four,
     alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    paddingTop: 40,
   },
-  title: {
-    textAlign: 'center',
+  logo: {
+    width: 210,
+    height: 130,
+    marginBottom: 42,
   },
-  code: {
-    textTransform: 'uppercase',
+  logoFallback: {
+    alignItems: 'center',
+    marginBottom: 42,
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  diamond: {
+    marginBottom: 6,
+  },
+  diamondText: {
+    color: Colors.primary,
+    fontSize: 54,
+    fontWeight: '800',
+  },
+  logoTosh: {
+    color: Colors.magenta,
+    fontSize: 30,
+    fontWeight: '700',
+    fontStyle: 'italic',
+  },
+  logoTech: {
+    color: Colors.primary,
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+
+  // Tagline
+  tagline: {
+    color: Colors.primary,
+    fontSize: 14,
+    fontWeight: '700',
+    letterSpacing: 3,
+  },
+
+  // Bottom area
+  bottom: {
+    paddingHorizontal: 32,
+    paddingBottom: 34,
+    alignItems: 'center',
+  },
+  goldLine: {
+    width: '72%',
+    height: 3,
+    backgroundColor: Colors.primaryBright,
+    borderRadius: 2,
+    marginBottom: 16,
+  },
+  loadingText: {
+    color: Colors.textMuted,
+    fontSize: 12,
+    marginBottom: 34,
+  },
+  copy: {
+    color: Colors.textDim,
+    fontSize: 10.5,
+    letterSpacing: 0.4,
   },
 });
